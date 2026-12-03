@@ -40,7 +40,7 @@ Kontakt za sva pitanja u vezi sa podacima: <strong>degtyarik.up@gmail.com</stron
 <p>Možete učiti kao gost. U Android aplikaciji možete i da napravite nalog preko Google-a ili da se prijavite na svoj postojeći nalog.</p>
 <ul>
   <li><strong>Nalog u Android aplikaciji.</strong> Ako izaberete „Nastavi preko Google-a”, Google nam prosleđuje potvrdu vašeg identiteta. Za vaš nalog koristimo identifikator povezan sa Google prijavom i, kada su dostupni, ime i potvrđenu adresu e-pošte. Google lozinku unosite samo kod Google-a.</li>
-  <li><strong>Napredak učenja i podešavanja aplikacije</strong>: odgovori na pitanja, omiljeni sadržaj, rezultati probnih ispita, podešavanja interfejsa (npr. uključen/isključen izgovor teksta, tastilni odziv). Svi ovi podaci se čuvaju <strong>isključivo lokalno, na vašem uređaju</strong> — aplikacija ih nigde ne šalje.</li>
+  <li><strong>Napredak učenja i podešavanja aplikacije</strong>: odgovori na pitanja, omiljeni sadržaj, rezultati probnih ispita, podešavanja interfejsa (npr. uključen/isključen izgovor teksta, tastilni odziv). U gostujućem režimu napredak ostaje na uređaju. Kada se prijavite preko Google-a, aplikacija dodaje postojeći gostujući napredak vašem nalogu i sinhronizuje odgovore, greške, omiljena pitanja, testove, ispite, nezavršenu sesiju, niz dana, rezultate igara, tok pitanja i podešavanja učenja između vaših uređaja. Podešavanje lokalnih podsetnika i dnevni limit kartica ostaju na uređaju.</li>
   <li><strong>Jednokratni signal o instalaciji</strong>: pri prvom pokretanju aplikacije, jednom, šalje se anoniman događaj: nasumično generisan identifikator instalacije (nije povezan sa vašim identitetom ili nalogom), država, naziv i verzija aplikacije, platforma (Android/veb), jezik uređaja, i — na Android-u — proizvođač/model uređaja i verzija operativnog sistema. Ovo se koristi isključivo da bismo znali koliko se aplikacija instalira, bez reklamnih ili profilišućih ciljeva.</li>
   <li><strong>Prijava greške u pitanju</strong> — samo ako ste je vi sami poslali. Uz svako pitanje postoji dugme „Prijavi grešku": napišete tekst svojim rečima i pritisnete „Pošalji". Uz tekst se prosleđuju podaci samog pitanja (identifikator, formulacija, broj testa, oblast, režim), verzija i platforma aplikacije, država i isti identifikator instalacije opisan iznad. Slanje se dešava <strong>isključivo na vašu radnju</strong>; ništa se ne šalje automatski. Molimo vas da <strong>u poruci ne navodite lične podatke</strong> — za ispravku greške u pitanju nisu potrebni.</li>
   <li><strong>Pretplata Premium na Androidu.</strong> Kupovinu obavljate u prodavnici Google Play preko svog naloga u toj prodavnici. Kada kupite pretplatu ili aplikacija ponovo proveri vaše kupovine (na primer, pri pokretanju ili vraćanju kupovine), našem serveru se preko zaštićene veze šalju oznaka pretplate i token kupovine koji je izdao Google Play. Operater aplikacije ne prima broj kartice, sigurnosni kod niti druge podatke o vašoj kartici.</li>
@@ -50,7 +50,7 @@ Kontakt za sva pitanja u vezi sa podacima: <strong>degtyarik.up@gmail.com</stron
 <h2>3. Svrha obrade</h2>
 <ul>
   <li>pružanje funkcija aplikacije (testovi, treniranje, ispit, znakovi, propisi);</li>
-  <li>čuvanje vašeg napretka i podešavanja između pokretanja aplikacije, na vašem uređaju;</li>
+  <li>čuvanje napretka na uređaju i nastavak učenja na drugim uređajima prijavljenim na isti nalog;</li>
   <li>kreiranje naloga, prepoznavanje istog korisnika pri ponovnoj prijavi i upravljanje sesijama;</li>
   <li>provera kupovine i omogućavanje pristupa funkcijama Premium dok pretplata važi;</li>
   <li>osnovna statistika o broju instalacija (jednokratni signal opisan u tački 2);</li>
@@ -59,10 +59,10 @@ Kontakt za sva pitanja u vezi sa podacima: <strong>degtyarik.up@gmail.com</stron
 
 <h2>4. Gde se podaci čuvaju</h2>
 <ul>
-  <li><strong>Na uređaju</strong> — lokalno skladište aplikacije (SharedPreferences); ovi podaci ne napuštaju vaš uređaj i brišu se kada obrišete podatke aplikacije ili je deinstalirate.</li>
+  <li><strong>Na uređaju</strong> — aplikacija u lokalnom skladištu čuva napredak radi rada bez interneta. Posle odjave, sačuvani napredak tog naloga odvojen je od gostujućeg profila.</li>
   <li><strong>Jednokratni signal o instalaciji</strong> (tačka 2) šalje se na naš server (Cloudflare Worker), koji prosleđuje samo taj jedan događaj u naš privatni Telegram — radi obaveštenja o novoj instalaciji. Sam server te podatke ne čuva.</li>
   <li><strong>Prijava greške u pitanju</strong> (tačka 2), ako ste je poslali, prolazi kroz isti server (Cloudflare Worker) i stiže u naš privatni Telegram, gde je čitamo i ispravljamo pitanje. Na serveru se čuva samo brojač slanja sa vaše instalacije (zaštita od spama), koji se automatski briše nakon 48 sati.</li>
-  <li><strong>Prijava.</strong> Naš server na infrastrukturi Cloudflare proverava Google potvrdu i vodi evidenciju naloga i aktivnih sesija. Aplikacija u zaštićenom skladištu uređaja čuva podatke potrebne za nastavak prijavljene sesije. Prijava ne prenosi vaše odgovore, rezultate ni omiljena pitanja na server.</li>
+  <li><strong>Prijava.</strong> Naš server na infrastrukturi Cloudflare proverava Google potvrdu i vodi evidenciju naloga i aktivnih sesija. Aplikacija u zaštićenom skladištu uređaja čuva podatke potrebne za nastavak prijavljene sesije. Po prijavi, server čuva sinhronizovani napredak uz vaš nalog. Izmene nastale bez interneta aplikacija šalje kada ponovo može da se poveže dok ste prijavljeni na isti nalog.</li>
   <li><strong>Provera pretplate.</strong> Naš server na infrastrukturi Cloudflare Workers koristi token da kod Google Play-a proveri status, oznaku pretplate i datum isteka pristupa. Po potrebi potvrđuje prijem kupovine Google Play-u. Aplikaciji vraća oznaku pretplate, podatak o tome da li je pristup aktivan i datum isteka, ako je dostupan. Server ne vodi bazu tokena kupovine. Radi zaštite od prekomernog broja zahteva koristi privremeni brojač zasnovan na zaštićenom otisku IP adrese.</li>
   <li><strong>Izgovor teksta (sinteza govora)</strong> obavlja se isključivo alatima <strong>operativnog sistema</strong> uređaja; aplikacija prosleđuje samo tekst za izgovaranje, bez trećih strana.</li>
 </ul>
@@ -74,7 +74,7 @@ Kontakt za sva pitanja u vezi sa podacima: <strong>degtyarik.up@gmail.com</stron
 <h2>6. Prosleđivanje trećim licima</h2>
 <p>U obradi podataka opisanoj u tački 2 učestvuju sledeći servisi:</p>
 <ul>
-  <li><strong>Cloudflare</strong> — obrada zahteva na serverskoj strani (Cloudflare Workers);</li>
+  <li><strong>Cloudflare</strong> — obrada zahteva i čuvanje podataka naloga i sinhronizovanog napretka (Cloudflare Workers i Durable Objects);</li>
   <li>naš privatni <strong>Telegram</strong> nalog — prijem obaveštenja o instalaciji i prijava grešaka;</li>
   <li><strong>Google</strong> — potvrda vašeg identiteta kada odlučite da se prijavite;</li>
   <li><strong>Google Play</strong> — naplata i upravljanje pretplatom, provera kupovine i vraćanje pristupa. Više informacija o tome kako Google obrađuje podatke možete pronaći u <a href="https://policies.google.com/privacy?hl=sr">Google politici privatnosti</a>.</li>
@@ -82,7 +82,7 @@ Kontakt za sva pitanja u vezi sa podacima: <strong>degtyarik.up@gmail.com</stron
 <p>Podaci se <strong>ne prodaju</strong> i ne dele sa reklamnim mrežama niti drugim primaocima osim ovde navedenih.</p>
 
 <h2>7. Rok čuvanja</h2>
-<p>Podaci o napretku i podešavanjima čuvaju se lokalno na vašem uređaju dok god koristite aplikaciju, i brišu se deinstalacijom aplikacije ili brisanjem njenih podataka u podešavanjima uređaja.</p>
+<p>Brisanjem podataka aplikacije uklanjate lokalnu kopiju napretka. Sinhronizovani napredak ostaje na serveru dok ga ne obrišete u podešavanjima prijavljenog naloga ili dok ne obrišete nalog. Ostali uređaji preuzimaju promene pri sledećoj sinhronizaciji.</p>
 <p>Podaci naloga čuvaju se do njegovog brisanja. Odjava završava sesiju na tom uređaju. Novu sesiju možete pokrenuti ponovnom prijavom.</p>
 <p>Za pristup funkcijama Premium aplikacija na uređaju čuva potvrđeni datum isteka i digitalni otisak izračunat iz oznake pretplate i tokena kupovine. Sam token se ne upisuje u ovu lokalnu evidenciju. Po uspešnoj proveri aplikacija uklanja zapise za pretplate koje više ne važe. Brisanjem podataka aplikacije uklanjate lokalnu evidenciju. Pretplatom i istorijom kupovina upravljate u Google Play-u.</p>
 <p>Jednokratni signal o instalaciji (tačka 2) čuva se u našoj internoj Telegram istoriji radi statistike; pošto ne sadrži podatke koji vas identifikuju, ne postoji poseban postupak brisanja po zahtevu.</p>
@@ -90,12 +90,12 @@ Kontakt za sva pitanja u vezi sa podacima: <strong>degtyarik.up@gmail.com</stron
 
 <h2>8. Vaša prava</h2>
 <h3 id="brisanje-naloga">Brisanje naloga za Auto testovi Srbija</h3>
-<p>U aplikaciji otvorite „Profil”, dodirnite svoje ime ili adresu e-pošte, izaberite „Obriši nalog” i potvrdite. Time brišete profil na našem serveru i zatvarate sve njegove sesije.</p>
+<p>U aplikaciji otvorite „Profil”, dodirnite svoje ime ili adresu e-pošte, izaberite „Obriši nalog” i potvrdite. Time brišete profil i njegov napredak sa našeg servera, uklanjate kopiju tog napretka sa ovog uređaja i zatvarate sve sesije naloga.</p>
 <p>Brisanje možete zatražiti i bez aplikacije: <a href="mailto:degtyarik.up@gmail.com?subject=Brisanje%20naloga%20-%20Auto%20testovi%20Srbija">pošaljite zahtev operateru</a> sa adrese koju koristite za prijavu. Radi zaštite vašeg naloga možemo tražiti potvrdu identiteta. Nemojte slati Google lozinku ili kodove za prijavu.</p>
 <p>Napredak učenja možete zasebno obrisati u podešavanjima aplikacije. Brisanje naloga ili aplikacije ne otkazuje pretplatu. Njome upravljate u odeljku „Pretplate” u Google Play-u.</p>
 
 <h2>9. Bezbednost</h2>
-<p>Jednokratni signal o instalaciji šalje se isključivo preko zaštićene veze (HTTPS). Podaci o napretku čuvaju se lokalno na vašem uređaju i ne prenose se nikuda.</p>
+<p>Jednokratni signal o instalaciji šalje se isključivo preko zaštićene veze (HTTPS). Aplikacija za prenos napretka koristi HTTPS i proverenu sesiju prijavljenog naloga.</p>
 
 <h2>10. Deca</h2>
 <p>Aplikacija je namenjena pripremi za vozački ispit i njome se po pravilu koriste osobe koje se pripremaju za sticanje vozačke dozvole. Učenje kao gost ne zahteva ime ili adresu e-pošte. Ako izaberete Google prijavu, za nalog se obrađuju podaci navedeni u tački 2. Jedino mesto gde korisnik može uneti slobodan tekst jeste obrazac za prijavu greške u pitanju (tačka 2); navođenje ličnih podataka tamo nije potrebno niti preporučeno.</p>
